@@ -542,11 +542,36 @@ select::-ms-expand { display: none; }
   .table.audit tr:last-child { border-bottom: 0; }
 }
 
-/* envios recebidos (formulários) */
-.sub-card { display: grid; gap: 10px; }
-.sub-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.sub-rows { display: grid; gap: 6px; }
-.sub-row { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 4px 14px; font-size: .9rem; }
-.sub-k { color: var(--ink-3); font-weight: 600; font-size: .82rem; }
-.sub-v { overflow-wrap: anywhere; white-space: pre-wrap; }
-@media (max-width: 640px) { .sub-row { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+/* envios recebidos: lista resumida (dados completos na planilha) */
+.recs { padding: 6px 20px; }
+.rec { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 0; border-bottom: 1px solid var(--line-2); }
+.rec:last-child { border-bottom: 0; }
+.rec-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.rec-name { font-weight: 600; overflow-wrap: anywhere; }
+.rec-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ---------- destaque ao passar o cursor: fundo claro e texto azul-esverdeado nos elementos de edição ---------- */
+/* transição suave (no elemento e no que está dentro dele) */
+.shortcut, .prow, .sec > summary, .item > summary, .media-item, .drop, .pager a, .outline button, .side .nav, .dd-item, .rich-bar button, .btn,
+.input, .field input, .field textarea, .field select, .rich {
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease; }
+.shortcut *, .prow *, .sec > summary *, .item > summary *, .media-item *, .drop *, .pager a *, .outline button *, .side .nav *, .dd-item * {
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
+.sec .chev, .item .chev, .nav--dd .dd-chev { transition: transform .2s, color .25s ease; }
+/* só em telas com mouse (no celular o toque não deixa o destaque preso) */
+@media (hover: hover) {
+  .shortcut:hover, .prow:hover, .sec > summary:hover, .item > summary:hover, .media-item:hover, .drop:hover, .pager a:hover,
+  .outline button:hover, .side .nav:hover, .dd-item:hover, .rich-bar button:hover, .btn:not(.btn--danger):not(:disabled):hover,
+  .input:hover:not(:focus), .field input:not([type=checkbox]):not([type=radio]):not([type=file]):not(:disabled):hover:not(:focus),
+  .field textarea:hover:not(:focus), .field select:hover:not(:focus), .rich:hover:not(:focus) {
+    /* paleta clara só dentro do elemento destacado: ícones, números e etiquetas continuam legíveis */
+    --ink: #00626D; --ink-2: #0E5A61; --ink-3: #3F7378; --ink-4: #557F83; --glow: #00777C; --on-accent: #00626D;
+    --tint: rgba(0,140,140,.10); --tint-2: rgba(0,140,140,.24); --line: rgba(0,98,109,.20); --line-2: rgba(0,98,109,.14);
+    --field: #E1F0F1; --panel: #E1F0F1;
+    --ok: #1B7349; --ok-bg: rgba(27,115,73,.12); --warn: #8A5D00; --warn-bg: rgba(244,198,109,.30); --err: #B0382C; --err-bg: rgba(255,120,105,.18);
+    background-color: #F2FBFC; color: var(--ink); }
+  .shortcut:hover { border-color: #F2FBFC; }
+  .field select:hover:not(:focus), select.input:hover:not(:focus) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2300777C%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E"); }
+  .field input[type=date]:hover:not(:focus)::-webkit-calendar-picker-indicator { filter: none; }
+}

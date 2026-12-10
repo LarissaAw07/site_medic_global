@@ -158,6 +158,21 @@ final class Forms {
     if (!preg_match('/^[\w-]+$/', (string)$name)) return [];
     return array_map(fn($r) => jd($r['record']), DB::q("SELECT record FROM " . DB::t('submissions') . " WHERE form=? ORDER BY at DESC, id DESC", [$name])->fetchAll());
   }
+  // um envio pelo protocolo (ou null)
+  static function get($name, $id) {
+    if (!preg_match('/^[\w-]+$/', (string)$name)) return null;
+    $row = DB::q("SELECT record FROM " . DB::t('submissions') . " WHERE form=? AND id=?", [$name, (string)$id])->fetch();
+    return $row ? jd($row['record']) : null;
+  }
+  // nome de quem enviou, para a lista resumida: campo "nome"/"name" ou o primeiro que contenha "nome"; senão o e-mail
+  static function senderKey($r) {
+    $d = is_array($r['data'] ?? null) ? $r['data'] : [];
+    $has = fn($k) => is_scalar($d[$k] ?? null) && trim((string)$d[$k]) !== '';
+    foreach (['nome', 'name', 'nome_completo'] as $k) if ($has($k)) return $k;
+    foreach ($d as $k => $v) if (stripos((string)$k, 'nome') !== false && $has($k)) return $k;
+    return $has('email') ? 'email' : null;
+  }
+  static function senderName($r) { $k = self::senderKey($r); return $k === null ? '' : trim((string)$r['data'][$k]); }
   static function formNames() { return array_column(DB::q("SELECT DISTINCT form FROM " . DB::t('submissions'))->fetchAll(), 'form'); }
   private static function dropFiles($r) { foreach ($r['files'] ?? [] as $f) if (preg_match('/^[\w.\- ]+$/', $f['stored'])) @unlink(mg_dirs()['attachments'] . '/' . $f['stored']); }
   // apaga envios (e anexos) com mais de RETENTION_MONTHS meses; devolve quantos saíram

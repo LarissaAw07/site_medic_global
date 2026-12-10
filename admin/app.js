@@ -269,6 +269,7 @@
 
   /* ---------- estrutura ---------- */
   var ICONS = {
+    download: '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
     pages: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     news: '<path d="M5 4h12v16H6a2 2 0 0 1-2-2V5"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h6M8 12h6M8 16h4"/>',
@@ -1649,26 +1650,27 @@
         return h("button", { class: "btn btn--sm " + (f.name === r.form ? "" : "btn--ghost"), type: "button", "aria-pressed": String(f.name === r.form), text: f.title + " (" + f.count + ")", onclick: function () { subForm = f.name; VIEWS.submissions(view); } });
       }));
       var fmtSize = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; };
+      // lista resumida: "Novo recebimento", nome e data; os dados completos saem na planilha (Baixar Excel)
       var cards = r.items.map(function (it) {
-        var rows = Object.keys(it.data || {}).map(function (k) {
-          var v = it.data[k]; if (v === "" || v == null) return null;
-          return h("div", { class: "sub-row" }, h("span", { class: "sub-k", text: r.labels[k] || k }), h("span", { class: "sub-v", text: String(v) }));
-        });
+        var q = "?form=" + encodeURIComponent(r.form) + "&id=" + encodeURIComponent(it.id);
+        var xlsx = h("a", { class: "btn btn--sm", href: "/admin/api.php/submissions/xlsx" + q, download: "", title: "Todos os dados preenchidos no formulário, em planilha .xlsx" }, icon("download"), "Baixar Excel");
         var files = (it.files || []).map(function (f) {
-          return h("a", { class: "btn btn--ghost btn--sm", href: "/admin/api.php/submissions/file?form=" + encodeURIComponent(r.form) + "&id=" + encodeURIComponent(it.id) + "&file=" + encodeURIComponent(f.stored), download: f.filename, text: "Baixar " + f.filename + " (" + fmtSize(f.size) + ")" });
+          return h("a", { class: "btn btn--ghost btn--sm", href: "/admin/api.php/submissions/file" + q + "&file=" + encodeURIComponent(f.stored), download: f.filename, title: f.filename + " (" + fmtSize(f.size) + ")", text: "Baixar anexo" });
         });
         var del = h("button", { class: "btn btn--quiet btn--sm", type: "button", text: "Excluir envio", onclick: function () {
           confirmDialog("Excluir este envio?", "Os dados e o anexo do protocolo " + it.id + " são apagados do servidor. Não dá para desfazer.", "Excluir", true).then(function (ok) {
             if (ok) api("DELETE", "/admin/api.php/submissions?form=" + encodeURIComponent(r.form) + "&id=" + encodeURIComponent(it.id)).then(function () { toast("Envio excluído.", "ok"); VIEWS.submissions(view); }).catch(fail);
           });
         } });
-        return h("div", { class: "card sub-card" },
-          h("div", { class: "sub-head" }, h("b", { text: fmtDate(it.at) }), h("span", { class: "xs muted", text: "Protocolo " + it.id })),
-          h("div", { class: "sub-rows" }, rows), h("div", { class: "actions mt" }, files, del));
+        return h("div", { class: "rec" },
+          h("div", { class: "rec-main" }, h("span", { class: "badge" }, "Novo recebimento"),
+            h("b", { class: "rec-name", text: it.name || "Sem nome informado" }),
+            h("span", { class: "rec-date small muted", text: fmtDate(it.at) })),
+          h("div", { class: "rec-actions" }, xlsx, files, del));
       });
-      fill(view, head("Envios recebidos", "Mensagens enviadas pelos formulários do site. Contêm dados pessoais: ficam guardadas por " + r.retentionMonths + " meses e depois são excluídas automaticamente."),
+      fill(view, head("Envios recebidos", "Mensagens enviadas pelos formulários do site, da mais recente para a mais antiga. Para ver tudo o que a pessoa preencheu, use Baixar Excel. Contêm dados pessoais: ficam guardadas por " + r.retentionMonths + " meses e depois são excluídas automaticamente."),
         r.forms.length ? tabs : null,
-        cards.length ? cards : h("div", { class: "card" }, h("p", { class: "muted", text: "Nenhum envio guardado para este formulário." })),
+        cards.length ? h("div", { class: "card recs" }, cards) : h("div", { class: "card" }, h("p", { class: "muted", text: "Nenhum envio guardado para este formulário." })),
         r.items.length >= 500 ? h("p", { class: "small muted", text: "Mostrando os 500 envios mais recentes." }) : null);
     }).catch(fail);
   };
@@ -1727,7 +1729,7 @@
     rascunho_pagina: "Editou uma página", noticia_criada: "Criou uma notícia", noticia_alterada: "Editou uma notícia", noticia_removida: "Removeu uma notícia", rascunho_noticias: "Editou as notícias",
     publicado: "Publicou o site", rascunho_descartado: "Descartou o rascunho", versao_restaurada_no_rascunho: "Restaurou uma versão anterior no rascunho",
     rascunho_identidade: "Alterou a identidade visual", analytics_config: "Alterou o Google Analytics", analytics_verificacao: "Verificou o Google Analytics",
-    formulario_config: "Alterou um formulário", anexo_baixado: "Baixou um anexo de envio", envio_excluido: "Excluiu um envio de formulário", envios_expirados: "Envios excluídos pelo prazo de guarda", smtp_config: "Alterou o servidor de e-mail", upload: "Enviou uma imagem",
+    formulario_config: "Alterou um formulário", anexo_baixado: "Baixou um anexo de envio", envio_exportado: "Baixou um envio em Excel", envio_excluido: "Excluiu um envio de formulário", envios_expirados: "Envios excluídos pelo prazo de guarda", smtp_config: "Alterou o servidor de e-mail", upload: "Enviou uma imagem",
     pagina_revisada: "Marcou página como revisada", pagina_nao_revisada: "Desmarcou página revisada", rascunho_dados_gerais: "Alterou dados gerais",
     usuario_criado: "Cadastrou um usuário", usuario_alterado: "Alterou um usuário", usuario_removido: "Removeu um usuário", senha_redefinida: "Redefiniu a senha de um usuário", senha_alterada: "Trocou a própria senha",
     setup: "Configuração inicial", admin_definido: "Definiu o administrador", login: "Entrou no painel", logout: "Saiu do painel", login_falhou: "Tentativa de acesso com senha incorreta", senha_atual_incorreta: "Errou a senha atual ao tentar trocá-la",

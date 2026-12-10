@@ -12,6 +12,7 @@ require __DIR__ . '/lib/auth.php';
 require __DIR__ . '/lib/images.php';
 require __DIR__ . '/lib/translate.php';
 require __DIR__ . '/lib/forms.php';
+require __DIR__ . '/lib/xlsx.php';
 require __DIR__ . '/lib/ga.php';
 require __DIR__ . '/lib/build.php';
 require __DIR__ . '/lib/content.php';
@@ -594,7 +595,8 @@ on('GET', '/submissions', function () {
   $name = q('form');
   if ($name === '') { foreach ($list as $x) if ($x['count']) { $name = $x['name']; break; } if ($name === '' && $list) $name = $list[0]['name']; }
   $labels = []; foreach (($defs[$name]['fields'] ?? []) as $f) $labels[$f['name']] = $f['label'];
-  $items = $name !== '' ? array_map(fn($r) => ['id' => $r['id'], 'at' => $r['at'], 'page' => $r['page'], 'data' => (object)$r['data'], 'files' => array_map(fn($f) => ['filename' => $f['filename'], 'stored' => $f['stored'], 'size' => $f['size']], $r['files'] ?? [])], array_slice(Forms::list($name), 0, 500)) : [];
+  // lista resumida: só protocolo, data, nome e anexos; os dados completos saem pela planilha (/submissions/xlsx)
+  $items = $name !== '' ? array_map(fn($r) => ['id' => $r['id'], 'at' => $r['at'], 'name' => Forms::senderName($r), 'files' => array_map(fn($f) => ['filename' => $f['filename'], 'stored' => $f['stored'], 'size' => $f['size']], $r['files'] ?? [])], array_slice(Forms::list($name), 0, 500)) : [];
   json_out(200, ['forms' => $list, 'form' => $name, 'labels' => (object)$labels, 'items' => $items, 'retentionMonths' => Forms::RETENTION_MONTHS]);
 }, ['perm' => 'submissions']);
 on('GET', '/submissions/file', function ($s) {
@@ -603,6 +605,34 @@ on('GET', '/submissions/file', function ($s) {
   audit($s['email'], 'anexo_baixado', $f['filename']);
   base_headers(['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="' . preg_replace('/[^\w.\- ]/', '_', $f['filename']) . '"', 'Cache-Control' => 'no-store', 'Content-Length' => (string)filesize($f['path'])]);
   readfile($f['path']);
+  exit;
+}, ['perm' => 'submissions']);
+// planilha .xlsx com todos os dados de um envio: identificação, cada campo do formulário e os anexos
+on('GET', '/submissions/xlsx', function ($s) {
+  $name = q('form'); $r = Forms::get($name, q('id'));
+  if (!$r) json_out(404, ['error' => 'Envio não encontrado (pode ter sido excluído).']);
+  $defs = live_defs(); $def = $defs[$name] ?? ['title' => Forms::NAMES[$name] ?? $name, 'fields' => []];
+  $at = (new DateTime($r['at']))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('d/m/Y H:i');
+  $who = Forms::senderName($r); $whoKey = Forms::senderKey($r);
+  $head = ['Recebimento', 'Formulário', 'Nome', 'Data do recebimento', 'Protocolo', 'Página de envio'];
+  // sem campo de nome (ex.: newsletter), a coluna Nome fica vazia e o e-mail aparece na sua própria coluna
+  $row = ['Novo recebimento', $def['title'], $whoKey === 'email' ? '' : $who, $at, $r['id'], (string)($r['page'] ?? '')];
+  // campos na ordem do formulário; depois, qualquer campo guardado que não esteja mais no formulário
+  // (o campo do nome já está na coluna Nome e não se repete)
+  $data = is_array($r['data'] ?? null) ? $r['data'] : []; $seen = $whoKey !== null && $whoKey !== 'email' ? [$whoKey => 1] : [];
+  foreach ($def['fields'] ?? [] as $f) {
+    if (!array_key_exists($f['name'], $data) || isset($seen[$f['name']])) continue;
+    $seen[$f['name']] = 1; $head[] = $f['label'] ?: $f['name']; $row[] = $data[$f['name']];
+  }
+  foreach ($data as $k => $v) if (!isset($seen[$k])) { $head[] = mb_strtoupper(mb_substr(str_replace('_', ' ', $k), 0, 1)) . mb_substr(str_replace('_', ' ', $k), 1); $row[] = $v; }
+  if (!empty($r['files'])) { $head[] = 'Anexos (baixar no painel)'; $row[] = implode("\n", array_map(fn($f) => $f['filename'], $r['files'])); }
+  $row = array_map(fn($v) => is_array($v) ? implode(', ', array_map('strval', $v)) : (is_bool($v) ? ($v ? 'Sim' : 'Não') : (string)$v), $row);
+  $bytes = Xlsx::build($def['title'], $head, [$row]);
+  audit($s['email'], 'envio_exportado', $def['title'] . ' · protocolo ' . $r['id']);
+  $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower((function_exists('iconv') ? @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $who) : '') ?: '')), '-');
+  $file = 'recebimento-' . $name . ($slug !== '' ? '-' . substr($slug, 0, 40) : '') . '-' . substr($r['id'], 0, 10) . '.xlsx';
+  base_headers(['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition' => 'attachment; filename="' . $file . '"', 'Cache-Control' => 'no-store', 'Content-Length' => (string)strlen($bytes)]);
+  echo $bytes;
   exit;
 }, ['perm' => 'submissions']);
 on('DELETE', '/submissions', function ($s) {

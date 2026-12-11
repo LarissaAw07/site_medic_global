@@ -360,7 +360,7 @@ on('PUT', '/docs', function ($s) {
     if ($k === 'conteudo') { $n = preg_match_all('/<img /', js_str($v ?? '')); return mb_substr(CmsHtml::plain(js_str($v ?? '')), 0, 400) . ($n ? " [$n imagem(ns)]" : ''); }
     return str_or($v);
   };
-  $NAMES = ['ano' => 'Ano', 'anoBase' => 'Ano-base', 'percentual' => 'Percentual', 'inicio' => 'Início', 'fim' => 'Fim', 'contratos' => 'Relação de contratos', 'pdfFile' => 'PDF do agrupamento', 'resultado' => 'Resultado', 'imagens' => 'Imagens do resultado', 'conteudo' => 'Conteúdo da página'];
+  $NAMES = ['ano' => 'Ano', 'anoBase' => 'Ano-base', 'percentual' => 'Percentual', 'inicio' => 'Início', 'fim' => 'Fim', 'codigo' => 'Código do agrupamento', 'contratos' => 'Relação de contratos', 'pdfFile' => 'PDF do agrupamento', 'resultado' => 'Resultado', 'imagens' => 'Imagens do resultado', 'conteudo' => 'Conteúdo da página'];
   $changes = [];
   foreach ($NAMES as $k => $l) if (array_key_exists($k, $after) && je($before ? $before[$k] : null) !== je($after[$k]) && ($before || $after[$k] !== '')) $changes[] = ['field' => $l, 'before' => $before ? $show($k, $before[$k]) : '', 'after' => $show($k, $after[$k])];
   if ($idx >= 0) $list[$idx] = $item; else $list[] = $item;
@@ -370,6 +370,41 @@ on('PUT', '/docs', function ($s) {
   content_save_draft($draft);
   audit($s['email'], $idx >= 0 ? 'documento_ano_alterado' : 'documento_ano_cadastrado', $label, $changes);
   json_out(200, ['ok' => true, 'key' => 'pt/' . ($type === 'rn565' ? 'rn565-agrupamento-' : 'idss-') . (int)$ano . '.html']);
+}, ['perm' => 'pages']);
+
+/* RN 565: consulta ao sistema da operadora (o painel não chama domínios externos direto do navegador) */
+on('GET', '/rn565/agrupamentos', function () {
+  try { json_out(200, ['agrupamentos' => rn_agrupamentos()]); }
+  catch (Throwable $e) { json_out(502, ['error' => $e->getMessage()]); }
+}, ['perm' => 'pages']);
+on('GET', '/rn565/contratos', function () {
+  $c = js_str(q('codigo') ?? '');
+  if (!preg_match('/^\d{1,5}$/', $c) || (int)$c < 1) json_out(422, ['error' => 'Informe o código do agrupamento (somente números).']);
+  try { json_out(200, rn_contratos((int)$c)); }
+  catch (Throwable $e) { json_out(502, ['error' => $e->getMessage()]); }
+}, ['perm' => 'pages']);
+// busca de novo a relação de todos os anos com código e grava no rascunho o que mudou
+on('POST', '/rn565/atualizar', function ($s) {
+  @set_time_limit(180);
+  $draft = content_draft(); $data = docs_data($draft, 'rn565');
+  $out = []; $changes = [];
+  foreach ($data['anos'] as &$a) {
+    if (empty($a['codigo'])) continue;
+    try {
+      $r = rn_contratos($a['codigo']); $antes = count($a['contratos'] ?? []);
+      $mudou = je($a['contratos'] ?? []) !== je($r['contratos']);
+      if ($mudou) { $a['contratos'] = $r['contratos']; $a['contratosEm'] = gmdate('Y-m-d\TH:i:s\Z'); $changes[] = ['field' => 'Contratos de ' . $a['ano'] . ' (agrupamento ' . $a['codigo'] . ')', 'before' => "$antes contratos", 'after' => $r['total'] . ' contratos']; }
+      $out[] = ['ano' => $a['ano'], 'codigo' => $a['codigo'], 'antes' => $antes, 'depois' => $r['total'], 'mudou' => $mudou];
+    } catch (Throwable $e) { $out[] = ['ano' => $a['ano'], 'codigo' => $a['codigo'], 'erro' => $e->getMessage()]; }
+  }
+  unset($a);
+  if ($changes) {
+    $draft['rn565'] = $data;
+    try { sources($draft); } catch (Throwable $e) { json_out(422, ['error' => 'Não foi possível gerar as páginas com a relação atualizada: ' . $e->getMessage()]); }
+    content_save_draft($draft);
+    audit($s['email'], 'documento_ano_alterado', 'Reajuste RN 565 · contratos atualizados', $changes);
+  }
+  json_out(200, ['anos' => $out, 'alterados' => count($changes)]);
 }, ['perm' => 'pages']);
 
 /* mídia */

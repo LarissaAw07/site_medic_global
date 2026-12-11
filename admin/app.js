@@ -1296,17 +1296,28 @@
         return docForm(view, type, r, cur);
       }
       setCrumbs([[D.title, "#/page/" + D.main], ["Anos cadastrados"]]);
-      fill(view, head(D.title, "Cada ano gera a sua página (em português e em inglês) e entra no histórico. Cadastre o novo ano quando o documento for renovado.", h("a", { class: "btn", href: "#/docs/" + type + "/novo" }, "+ Cadastrar novo ano")),
+      var upd = type === "rn565" ? h("button", { class: "btn btn--ghost", type: "button", text: "Atualizar contratos", title: "Busca de novo, no sistema da operadora, a relação de contratos de todos os anos com código", onclick: function () {
+        upd.disabled = true; upd.textContent = "Atualizando…";
+        api("POST", "/admin/api.php/rn565/atualizar", {}).then(function (j) {
+          var errs = j.anos.filter(function (a) { return a.erro; });
+          var msg = j.alterados ? j.alterados + (j.alterados === 1 ? " ano teve a relação alterada" : " anos tiveram a relação alterada") + " no rascunho. Publique para colocar no ar." : "Nenhuma relação mudou: as páginas já estão atualizadas.";
+          if (errs.length) msg += " Falhou: " + errs.map(function (a) { return a.ano + " (" + a.erro + ")"; }).join("; ");
+          toast(msg, errs.length ? "err" : "ok");
+          if (j.alterados) { refreshStatus(); navPages = null; refreshPagesNav(); }
+          VIEWS.docs(view, parts);
+        }).catch(function (e) { fail(e); upd.disabled = false; upd.textContent = "Atualizar contratos"; });
+      } }) : null;
+      fill(view, head(D.title, "Cada ano gera a sua página (em português e em inglês) e entra no histórico. Cadastre o novo ano quando o documento for renovado.", [upd, h("a", { class: "btn", href: "#/docs/" + type + "/novo" }, "+ Cadastrar novo ano")]),
         h("div", { class: "card" }, h("div", { class: "table-wrap" }, h("table", { class: "table" },
           h("thead", {}, h("tr", {}, ["Ano", type === "rn565" ? "Percentual" : "Nota IDSS", type === "rn565" ? "Período de aplicação" : "Ano-base", type === "rn565" ? "Relação" : "Imagens", ""].map(function (t) { return h("th", { text: t }); }))),
           h("tbody", {}, r.items.map(function (x) {
             return h("tr", {}, h("td", {}, h("b", { text: x.ano })),
               h("td", { text: type === "rn565" ? x.percentual || "não informado" : x.resultado.nota }),
               h("td", { text: type === "rn565" ? x.inicio + " a " + x.fim : String(x.anoBase) }),
-              h("td", { text: type === "rn565" ? (x.contratos.length ? x.contratos.length + " contratos" : "PDF") : x.imagens.length + " imagem(ns)" }),
+              h("td", { text: type === "rn565" ? (x.tipo === "pdf" ? "Arquivo PDF" : (x.codigo ? "Agrupamento " + x.codigo + " · " : "") + x.contratos.length + " contratos") : x.imagens.length + " imagem(ns)" }),
               h("td", {}, h("div", { class: "actions" },
                 h("a", { class: "btn btn--ghost btn--sm", href: "#/docs/" + type + "/" + x.ano }, icon("edit"), "Editar dados"),
-                type === "idss" || x.contratos.length || x.conteudo ? h("a", { class: "btn btn--quiet btn--sm", href: "#/page/" + D.page(x.ano) }, "Textos da página") : null)));
+                type === "idss" || x.tipo !== "pdf" ? h("a", { class: "btn btn--quiet btn--sm", href: "#/page/" + D.page(x.ano) }, "Textos da página") : null)));
           }))))));
     }).catch(fail);
   };
@@ -1320,9 +1331,10 @@
     var ano = mk("ano", "Ano", cur ? cur.ano : nextYear, { num: true });
     var body, collect;
     // conteúdo da página do ano (texto e imagens em qualquer ordem) e a prévia de como aparece no site
-    var prev = sitePreview(type), getExtra = function () { return ""; };
-    var editor = richEditor(cur ? cur.conteudo : "", function () { touch(); refreshPrev(); });
-    var refreshPrev = function () { prev.update(ano.input.value, getExtra(), editor.value()); };
+    var prev = type === "idss" ? sitePreview(type) : null, getExtra = function () { return ""; };
+    var editor = type === "idss" ? richEditor(cur ? cur.conteudo : "", function () { touch(); refreshPrev(); }) : null;
+    var refreshPrev = function () { if (prev) prev.update(ano.input.value, getExtra(), editor.value()); };
+    var syncSave = null; // RN 565: bloqueia o salvar enquanto a relação do agrupamento não foi carregada
     ano.input.addEventListener("input", refreshPrev);
     F.conteudo = h("div", { class: "field" }, h("span", { class: "err", role: "alert" }));
     F.conteudo.setError = function (m) { F.conteudo.firstChild.textContent = m || ""; };
@@ -1336,39 +1348,100 @@
       var fim = mk("fim", "Fim da aplicação", cur ? cur.fim : "30/04/" + (nextYear + 1), { ph: "DD/MM/AAAA" });
       var pct = mk("percentual", "Percentual de reajuste", cur ? cur.percentual : "", { ph: "8,70%", hint: "Em branco: aparece “não informado”." });
       ano.input.addEventListener("input", function () { var y = +ano.input.value; if (isNew && y > 1999) { ini.input.value = "01/05/" + y; fim.input.value = "30/04/" + (y + 1); } });
-      var rows = cur ? cur.contratos.slice() : [];
-      var pdfFile = cur ? cur.pdfFile : "";
-      var area = inp({ tag: "textarea", rows: 8, spellcheck: "false", placeholder: "Contrato;Plano;Registro ANS\n16;PLANO COL EMP AMB COM COPARTIC;470013139" });
-      area.value = rows.map(function (c) { return [c.contrato, c.plano, c.registro].join(";"); }).join("\n");
-      var count = h("span", { class: "small muted" });
-      var parse = function () {
-        rows = area.value.split(/\r?\n/).map(function (l) { return l.split(/\t|;|,(?=\s*\S)/).map(function (x) { return x.trim().replace(/^"|"$/g, ""); }); })
-          .filter(function (c) { return c[0] && /\d/.test(c[0]) && c[1]; }).map(function (c) { return { contrato: c[0], plano: c[1], registro: c[2] || "" }; });
-        count.textContent = rows.length + (rows.length === 1 ? " contrato reconhecido" : " contratos reconhecidos");
+      // relação de contratos: pelo código do agrupamento no sistema da operadora; PDF só para os anos antigos (2013 e 2014)
+      var tipo = cur && cur.tipo === "pdf" ? "pdf" : "codigo";
+      var codIn = inp({ type: "text", inputmode: "numeric", autocomplete: "off", value: cur && cur.codigo ? cur.codigo : "", placeholder: "Ex.: 15" });
+      var sel = inp({ tag: "select" }); sel.appendChild(h("option", { value: "", text: "Carregando a lista do sistema…" }));
+      var loadBtn = h("button", { class: "btn btn--ghost btn--sm", type: "button", text: "Carregar" });
+      var status = h("p", { class: "small muted", "aria-live": "polite" });
+      var prevBox = h("div", {});
+      var st = { codigo: null, ok: false, loading: false }, seq = 0;
+      F.codigo = field("Código do agrupamento", codIn, { hint: "Número do agrupamento no sistema da operadora. A relação de contratos é carregada automaticamente." });
+      var drawPrev = function (r) {
+        var planos = {}; r.contratos.forEach(function (c) { var k = c.plano + "|" + c.registro; planos[k] = (planos[k] || 0) + 1; });
+        var q = inp({ type: "search", class: "input", placeholder: "Ex.: 9687 ou BLUE 200", "aria-label": "Buscar contrato, plano ou registro ANS" });
+        var n = h("span", { text: r.total });
+        var trs = r.contratos.map(function (c) { var tr = h("tr", {}, h("td", { text: c.contrato }), h("td", { text: c.plano }), h("td", { text: c.registro })); tr._t = (c.contrato + " " + c.plano + " " + c.registro).toLowerCase(); return tr; });
+        var none = h("p", { class: "muted small hidden", text: "Nenhum contrato encontrado para essa busca." });
+        q.addEventListener("input", function () { var t = q.value.trim().toLowerCase(), v = 0; trs.forEach(function (tr) { var ok = !t || tr._t.indexOf(t) >= 0; tr.hidden = !ok; if (ok) v++; }); n.textContent = v; none.classList.toggle("hidden", v > 0); });
+        var stat = function (k, v) { return h("div", {}, h("dt", { text: k }), h("dd", { text: v })); };
+        status.textContent = "Relação carregada do sistema da operadora. É ela que entra na página do ano ao salvar.";
+        fill(prevBox, h("div", { class: "site-page agr-prev" },
+          h("div", { class: "crumb", text: "Prévia · como aparece na página do ano" + (ano.input.value ? " " + ano.input.value : "") }),
+          h("dl", { class: "agr-prev-stats" }, stat("Agrupamento", r.codigo + (r.mes_ano ? " · " + r.mes_ano : "")), stat("Contratos no agrupamento", r.total), stat("Planos no agrupamento", Object.keys(planos).length)),
+          h("div", { class: "agr-prev-tools" }, h("h3", { text: "Contratos do agrupamento" }), q),
+          h("p", { class: "small muted agr-prev-count" }, n, " contratos"),
+          h("div", { class: "agr-prev-wrap" }, h("table", { class: "agr-prev-tbl" }, h("thead", {}, h("tr", {}, h("th", { text: "Contrato" }), h("th", { text: "Plano" }), h("th", { text: "Registro ANS" }))), h("tbody", {}, trs))),
+          none));
       };
-      area.addEventListener("input", function () { touch(); parse(); });
-      parse();
-      var csvIn = h("input", { type: "file", accept: ".csv,.txt", class: "sr-only", id: "f" + (++uid) });
-      csvIn.addEventListener("change", function () { var f = csvIn.files[0]; if (!f) return; f.text().then(function (t) { area.value = t; touch(); parse(); toast("Planilha importada: confira a contagem abaixo.", "ok"); }); });
+      var carregar = function (force) {
+        var c = codIn.value.trim();
+        if (!force && st.codigo === c && (st.ok || st.loading)) return;
+        var my = ++seq; F.codigo.setError("");
+        if (!c) { st = { codigo: c, ok: false, loading: false }; status.textContent = "Informe o código do agrupamento ou escolha na lista."; fill(prevBox); syncSave(); return; }
+        if (!/^\d{1,5}$/.test(c)) { st = { codigo: c, ok: false, loading: false }; F.codigo.setError("Use somente números."); status.textContent = ""; fill(prevBox); syncSave(); return; }
+        st = { codigo: c, ok: false, loading: true }; status.textContent = "Consultando o agrupamento " + c + " no sistema da operadora…"; loadBtn.disabled = true; syncSave();
+        api("GET", "/admin/api.php/rn565/contratos?codigo=" + c).then(function (r) {
+          if (my !== seq) return;
+          st = { codigo: c, ok: true, loading: false }; drawPrev(r);
+          sel.value = sel.querySelector('option[value="' + c + '"]') ? c : "";
+        }).catch(function (e) {
+          if (my !== seq) return;
+          st = { codigo: c, ok: false, loading: false }; F.codigo.setError(e.message); status.textContent = "Sem a relação de contratos o ano não pode ser salvo."; fill(prevBox);
+        }).then(function () { if (my === seq) { loadBtn.disabled = false; syncSave(); } });
+      };
+      syncSave = function () {
+        if (!saveBtn) return;
+        var block = tipo === "codigo" && !st.ok;
+        saveBtn.disabled = block;
+        saveBtn.title = block ? (st.loading ? "Aguarde a relação de contratos carregar." : "Carregue a relação de contratos do agrupamento antes de salvar.") : "";
+      };
+      codIn.addEventListener("input", function () { touch(); st = { codigo: null, ok: false, loading: false }; seq++; loadBtn.disabled = false; syncSave(); });
+      codIn.addEventListener("change", function () { carregar(); });
+      codIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); carregar(true); } });
+      loadBtn.addEventListener("click", function () { carregar(true); });
+      sel.addEventListener("change", function () { if (!sel.value) return; codIn.value = sel.value; touch(); carregar(true); });
+      // lista de agrupamentos do sistema, indicando os que já estão em uso por outro ano
+      var usado = {}; r.items.forEach(function (x) { if (x.codigo && (!cur || x.ano !== cur.ano)) usado[x.codigo] = x.ano; });
+      api("GET", "/admin/api.php/rn565/agrupamentos").then(function (j) {
+        fill(sel, h("option", { value: "", text: "Escolha um agrupamento…" }), j.agrupamentos.map(function (g) {
+          return h("option", { value: String(g.codigo), text: g.codigo + " — " + g.mes_ano + " — " + g.contratos + " contratos" + (usado[g.codigo] ? " (usado em " + usado[g.codigo] + ")" : "") });
+        }));
+        sel.value = sel.querySelector('option[value="' + codIn.value.trim() + '"]') ? codIn.value.trim() : "";
+      }).catch(function (e) { fill(sel, h("option", { value: "", text: "Lista indisponível (" + e.message + ") — digite o código" })); });
+      var codCard = h("div", { class: "card" }, h("h2", { text: "Contratos do agrupamento" }),
+        h("p", { class: "desc", text: "Informe o código do agrupamento (ou escolha na lista) e clique em Carregar. A relação de contratos vem do sistema da operadora e é gravada na página do ano ao salvar. Quando a lista mudar no sistema, use “Atualizar contratos” na lista de anos." }),
+        h("div", { class: "grid2" }, field("Agrupamentos disponíveis no sistema", sel), h("div", { class: "agr-cod" }, F.codigo, loadBtn)), status, prevBox);
+
+      // PDF (somente anos antigos)
+      var pdfFile = cur ? cur.pdfFile : "";
       var pdfBox = h("div", {});
       var pdfIn = h("input", { type: "file", accept: ".pdf,application/pdf", class: "sr-only", id: "f" + (++uid) });
       var drawPdf = function () {
-        fill(pdfBox, pdfFile ? h("p", { class: "small" }, icon("check"), " PDF enviado: ", h("a", { href: "/admin/api.php/media/" + pdfFile.slice(15), target: "_blank", rel: "noopener", text: "abrir" }), " · ", h("button", { class: "link-btn", type: "button", text: "Remover PDF", onclick: function () { pdfFile = ""; touch(); drawPdf(); } })) : null,
-          h("label", { class: "btn btn--ghost btn--sm", for: pdfIn.id }, pdfFile ? "Trocar PDF" : "Enviar PDF do agrupamento"));
+        fill(pdfBox, pdfFile ? h("p", { class: "small" }, icon("check"), " PDF enviado: ", h("a", { href: "/admin/api.php/media/" + pdfFile.slice(15), target: "_blank", rel: "noopener", text: "abrir" }), " · ", h("button", { class: "link-btn", type: "button", text: "Remover PDF", onclick: function () { pdfFile = ""; touch(); drawPdf(); } }))
+          : cur && cur.pdf ? h("p", { class: "small" }, icon("check"), " PDF original do site antigo (" + cur.pdf + ")") : null,
+          h("label", { class: "btn btn--ghost btn--sm", for: pdfIn.id }, pdfFile || (cur && cur.pdf) ? "Trocar PDF" : "Enviar PDF do agrupamento"));
       };
       pdfIn.addEventListener("change", function () {
         var f = pdfIn.files[0]; if (!f) return;
         uploadFile(f, "pdf").then(function (j) { pdfFile = j.path; touch(); drawPdf(); toast("PDF enviado.", "ok"); }).catch(fail);
       });
       drawPdf();
-      F.contratos = field("Relação de contratos", area, { hint: "Uma linha por contrato: contrato; plano; registro ANS (separados por ponto e vírgula ou tabulação — dá para colar direto do Excel)." });
-      F.pdfFile = h("div", {});
-      body = [h("div", { class: "card" }, h("h2", { text: "Dados do reajuste" }), h("div", { class: "grid2" }, ano, pct, ini, fim)),
-        contentCard("Aparece na página do ano, depois do resumo do reajuste e antes da tabela de contratos."), prev.el,
-        h("div", { class: "card" }, h("h2", { text: "Contratos do agrupamento" }), h("p", { class: "desc", text: "Cole a relação de contratos ou importe uma planilha salva em CSV. Se o agrupamento só existir em PDF, envie o arquivo abaixo." }),
-          h("div", { class: "actions" }, h("label", { class: "btn btn--ghost btn--sm", for: csvIn.id }, "Importar planilha (CSV)"), latest && latest.contratos.length && isNew ? h("button", { class: "btn btn--quiet btn--sm", type: "button", text: "Copiar a relação de " + latest.ano, onclick: function () { area.value = latest.contratos.map(function (c) { return [c.contrato, c.plano, c.registro].join(";"); }).join("\n"); touch(); parse(); } }) : null, count), csvIn,
-          h("div", { class: "mt" }), F.contratos, h("h3", { class: "mt", text: "Ou: PDF do agrupamento" }), pdfIn, pdfBox, F.pdfFile)];
-      collect = function () { return { ano: +ano.input.value, percentual: pct.input.value, inicio: ini.input.value, fim: fim.input.value, contratos: rows, pdfFile: pdfFile || "", conteudo: editor.value() }; };
+      F.pdfFile = h("div", { class: "field" }, h("span", { class: "err", role: "alert" }));
+      F.pdfFile.setError = function (m) { F.pdfFile.firstChild.textContent = m || ""; };
+      var pdfCard = h("div", { class: "card" }, h("h2", { text: "Arquivo PDF do agrupamento" }), h("p", { class: "desc", text: "Anos antigos sem código no sistema da operadora: o histórico mostra o botão para baixar o PDF." }), pdfIn, pdfBox, F.pdfFile);
+
+      // tipo: só aparece para os anos que já são PDF
+      var showTipo = function () { codCard.hidden = tipo !== "codigo"; pdfCard.hidden = tipo !== "pdf"; syncSave(); if (tipo === "codigo" && codIn.value.trim()) carregar(); };
+      var tipoBox = cur && cur.tipo === "pdf" ? h("div", { class: "card" }, h("h2", { text: "Relação de contratos" }),
+        h("div", { class: "actions" }, [["codigo", "Código do agrupamento"], ["pdf", "Arquivo PDF"]].map(function (o) {
+          var rd = h("input", { type: "radio", name: "rn-tipo", value: o[0], checked: tipo === o[0], onchange: function () { tipo = o[0]; touch(); showTipo(); } });
+          return h("label", { class: "check" }, rd, " " + o[1]);
+        }))) : null;
+      body = [h("div", { class: "card" }, h("h2", { text: "Dados do reajuste" }), h("div", { class: "grid2" }, ano, pct, ini, fim)), tipoBox, codCard, pdfCard];
+      collect = function () { return { ano: +ano.input.value, percentual: pct.input.value, inicio: ini.input.value, fim: fim.input.value, tipo: tipo, codigo: tipo === "codigo" ? codIn.value.trim() : "", pdfFile: tipo === "pdf" ? pdfFile || "" : "" }; };
+      setTimeout(showTipo);
+      if (tipo === "codigo" && !codIn.value) status.textContent = "Informe o código do agrupamento ou escolha na lista.";
     } else {
       var res = cur ? cur.resultado : { nota: "", dim: ["", "", "", ""], acred: "Operadora não bonificada", bonus: "0,0000 · Operadora não bonificada" };
       var base = mk("anoBase", "Ano-base", cur ? cur.anoBase : nextYear - 1, { num: true });
@@ -1411,16 +1484,16 @@
       Object.keys(F).forEach(function (k) { if (F[k].setError) F[k].setError(""); }); alert.classList.add("hidden");
       var b = Object.assign(collect(), cur ? { original: cur.ano } : {});
       var label = saveBtn.textContent;
-      saveBtn.disabled = true; saveBtn.textContent = b.conteudo ? "Salvando e traduzindo…" : "Salvando…";
+      saveBtn.disabled = true; saveBtn.textContent = b.conteudo ? "Salvando e traduzindo…" : b.codigo ? "Salvando e carregando os contratos…" : "Salvando…";
       api("PUT", "/admin/api.php/docs?type=" + type, b).then(function (j) {
         changed = false; toast((isNew ? "Ano " + b.ano + " cadastrado" : "Dados de " + b.ano + " salvos") + " no rascunho. Publique para colocar no ar.", "ok");
         refreshStatus(); navPages = null; refreshPagesNav();
-        location.hash = type === "rn565" && !b.contratos.length && !b.conteudo ? "#/page/" + D.main : "#/page/" + j.key;
+        location.hash = type === "rn565" && b.tipo === "pdf" ? "#/page/" + D.main : "#/page/" + j.key;
       }).catch(function (e) {
         var f = e.fields || {};
         Object.keys(f).forEach(function (k) { var t = F[k] || (k === "nota" ? F.nota : null); if (t && t.setError) t.setError(f[k]); });
         alert.textContent = e.message; alert.classList.remove("hidden"); alert.scrollIntoView({ block: "center" });
-      }).then(function () { saveBtn.disabled = false; saveBtn.textContent = label; });
+      }).then(function () { saveBtn.disabled = false; saveBtn.textContent = label; if (syncSave) syncSave(); });
     } });
     var del = !isNew ? h("button", { class: "btn btn--quiet", type: "button", onclick: function () {
       confirmDialog("Remover o ano " + cur.ano + "?", "A página deste ano sai do site (português e inglês) na próxima publicação.", "Remover", true).then(function (ok) {

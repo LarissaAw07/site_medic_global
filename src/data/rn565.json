@@ -11,6 +11,7 @@
    "fim": "30/04/2027",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2026",
+   "codigo": 15,
    "contratos": [
     {
      "contrato": "16",
@@ -189,13 +190,13 @@
     },
     {
      "contrato": "1510",
-     "plano": "PLANO COL EMP AMB SEM COPARTIC",
-     "registro": "470014137"
+     "plano": "EMED GLOBAL BLUE 200",
+     "registro": "498018242"
     },
     {
      "contrato": "1510",
-     "plano": "EMED GLOBAL BLUE 200",
-     "registro": "498018242"
+     "plano": "PLANO COL EMP AMB SEM COPARTIC",
+     "registro": "470014137"
     },
     {
      "contrato": "2600",
@@ -346,11 +347,6 @@
      "contrato": "9743",
      "plano": "PLANO COL EMP AMB SEM COPARTIC",
      "registro": "470014137"
-    },
-    {
-     "contrato": "9752",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
     },
     {
      "contrato": "9755",
@@ -654,13 +650,13 @@
     },
     {
      "contrato": "9874",
-     "plano": "EMED GLOBAL BLUE 200",
-     "registro": "498018242"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "9874",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 200",
+     "registro": "498018242"
     },
     {
      "contrato": "9877",
@@ -809,13 +805,13 @@
     },
     {
      "contrato": "9929",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 300 CE",
+     "registro": "500177243"
     },
     {
      "contrato": "9929",
-     "plano": "EMED GLOBAL BLUE 300 CE",
-     "registro": "500177243"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "9930",
@@ -849,13 +845,13 @@
     },
     {
      "contrato": "9938",
-     "plano": "EMED GLOBAL BLUE 300 CE",
-     "registro": "500177243"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "9938",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 300 CE",
+     "registro": "500177243"
     },
     {
      "contrato": "9940",
@@ -869,13 +865,13 @@
     },
     {
      "contrato": "9941",
-     "plano": "EMED GLOBAL BLUE 300 CE",
-     "registro": "500177243"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "9941",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 300 CE",
+     "registro": "500177243"
     },
     {
      "contrato": "9947",
@@ -1029,13 +1025,13 @@
     },
     {
      "contrato": "9993",
-     "plano": "EMED GLOBAL BLUE 200",
-     "registro": "498018242"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "9993",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 200",
+     "registro": "498018242"
     },
     {
      "contrato": "9994",
@@ -1069,13 +1065,13 @@
     },
     {
      "contrato": "9997",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 200",
+     "registro": "498018242"
     },
     {
      "contrato": "9997",
-     "plano": "EMED GLOBAL BLUE 200",
-     "registro": "498018242"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "9998",
@@ -1084,13 +1080,13 @@
     },
     {
      "contrato": "10002",
-     "plano": "EMED GLOBAL BLUE 300 CE",
-     "registro": "500177243"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "10002",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 300 CE",
+     "registro": "500177243"
     },
     {
      "contrato": "10004",
@@ -1194,13 +1190,13 @@
     },
     {
      "contrato": "10031",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 300 CE",
+     "registro": "500177243"
     },
     {
      "contrato": "10031",
-     "plano": "EMED GLOBAL BLUE 300 CE",
-     "registro": "500177243"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "10035",
@@ -1338,11 +1334,6 @@
      "registro": "500177243"
     },
     {
-     "contrato": "10074",
-     "plano": "EMED GLOBAL BLUE 300 CE",
-     "registro": "500177243"
-    },
-    {
      "contrato": "10075",
      "plano": "EMED GLOBAL BLUE 300 CE",
      "registro": "500177243"
@@ -1427,7 +1418,8 @@
      "plano": "EMED GLOBAL BLUE 300 CE",
      "registro": "500177243"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2025,
@@ -1437,6 +1429,7 @@
    "fim": "30/04/2026",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2025",
+   "codigo": 14,
    "contratos": [
     {
      "contrato": "16",
@@ -1605,11 +1598,6 @@
     },
     {
      "contrato": "1510",
-     "plano": "EMED GLOBAL BLUE 200",
-     "registro": "498018242"
-    },
-    {
-     "contrato": "1510",
      "plano": "EXTREMAMEDIC ODONTO EMPRESARIAL",
      "registro": "491469224"
     },
@@ -1617,6 +1605,11 @@
      "contrato": "1510",
      "plano": "PLANO COL EMP AMB SEM COPARTIC",
      "registro": "470014137"
+    },
+    {
+     "contrato": "1510",
+     "plano": "EMED GLOBAL BLUE 200",
+     "registro": "498018242"
     },
     {
      "contrato": "1550",
@@ -1779,11 +1772,6 @@
      "registro": "470014137"
     },
     {
-     "contrato": "9752",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
-    },
-    {
      "contrato": "9755",
      "plano": "PLANO COL EMP AMB COM CO-PARTIC",
      "registro": "470013139"
@@ -1840,13 +1828,13 @@
     },
     {
      "contrato": "9779",
-     "plano": "EXTREMAMEDIC ODONTO EMPRESARIAL",
-     "registro": "491469224"
+     "plano": "PLANO COL EMP AMB COM COPARTIC",
+     "registro": "470013139"
     },
     {
      "contrato": "9779",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
+     "plano": "EXTREMAMEDIC ODONTO EMPRESARIAL",
+     "registro": "491469224"
     },
     {
      "contrato": "9782",
@@ -2070,20 +2058,21 @@
     },
     {
      "contrato": "9874",
-     "plano": "EMED GLOBAL BLUE 400 CE",
-     "registro": "500178241"
+     "plano": "EMED GLOBAL BLUE 200",
+     "registro": "498018242"
     },
     {
      "contrato": "9874",
-     "plano": "EMED GLOBAL BLUE 200",
-     "registro": "498018242"
+     "plano": "EMED GLOBAL BLUE 400 CE",
+     "registro": "500178241"
     },
     {
      "contrato": "9877",
      "plano": "EMED GLOBAL BLUE 200",
      "registro": "498018242"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2024,
@@ -2093,6 +2082,7 @@
    "fim": "30/04/2025",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2024",
+   "codigo": 13,
    "contratos": [
     {
      "contrato": "16",
@@ -2440,11 +2430,6 @@
      "registro": "470013139"
     },
     {
-     "contrato": "9752",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
-    },
-    {
      "contrato": "9755",
      "plano": "PLANO COL EMP AMB COM CO-PARTIC",
      "registro": "470013139"
@@ -2584,7 +2569,8 @@
      "plano": "PLANO COL EMP AMB COM COPARTIC",
      "registro": "470013139"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2023,
@@ -2594,6 +2580,7 @@
    "fim": "30/04/2024",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2023",
+   "codigo": 12,
    "contratos": [
     {
      "contrato": "16",
@@ -2777,13 +2764,13 @@
     },
     {
      "contrato": "1510",
-     "plano": "EXTREMAMEDIC ODONTO EMPRESARIAL",
-     "registro": "491469224"
+     "plano": "EMED GLOBAL BLUE 200",
+     "registro": "498018242"
     },
     {
      "contrato": "1510",
-     "plano": "EMED GLOBAL BLUE 200",
-     "registro": "498018242"
+     "plano": "EXTREMAMEDIC ODONTO EMPRESARIAL",
+     "registro": "491469224"
     },
     {
      "contrato": "1550",
@@ -2951,11 +2938,6 @@
      "registro": "470013139"
     },
     {
-     "contrato": "9752",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
-    },
-    {
      "contrato": "9755",
      "plano": "PLANO COL EMP AMB COM CO-PARTIC",
      "registro": "470013139"
@@ -3055,7 +3037,8 @@
      "plano": "EMED GLOBAL BLUE 200",
      "registro": "498018242"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2022,
@@ -3065,6 +3048,7 @@
    "fim": "30/04/2023",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2022",
+   "codigo": 11,
    "contratos": [
     {
      "contrato": "16",
@@ -3422,11 +3406,6 @@
      "registro": "470013139"
     },
     {
-     "contrato": "9752",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
-    },
-    {
      "contrato": "9755",
      "plano": "PLANO COL EMP AMB COM CO-PARTIC",
      "registro": "470013139"
@@ -3481,7 +3460,8 @@
      "plano": "PLANO COL EMP AMB COM COPARTIC",
      "registro": "470013139"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2021,
@@ -3491,6 +3471,7 @@
    "fim": "30/04/2022",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2021",
+   "codigo": 10,
    "contratos": [
     {
      "contrato": "16",
@@ -3868,11 +3849,6 @@
      "registro": "470013139"
     },
     {
-     "contrato": "9752",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
-    },
-    {
      "contrato": "9755",
      "plano": "PLANO COL EMP AMB COM CO-PARTIC",
      "registro": "470013139"
@@ -3912,7 +3888,8 @@
      "plano": "PLANO COL EMP AMB COM COPARTIC",
      "registro": "470013139"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2020,
@@ -3922,6 +3899,7 @@
    "fim": "30/04/2021",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2020",
+   "codigo": 9,
    "contratos": [
     {
      "contrato": "16",
@@ -4344,11 +4322,6 @@
      "registro": "470013139"
     },
     {
-     "contrato": "9752",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
-    },
-    {
      "contrato": "9756",
      "plano": "PLANO COL EMP AMB COM COPARTIC",
      "registro": "470013139"
@@ -4368,7 +4341,8 @@
      "plano": "PLANO COL EMP AMB COM COPARTIC",
      "registro": "470013139"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2019,
@@ -4378,6 +4352,7 @@
    "fim": "30/04/2020",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2019",
+   "codigo": 8,
    "contratos": [
     {
      "contrato": "16",
@@ -4586,13 +4561,13 @@
     },
     {
      "contrato": "1510",
-     "plano": "EMED GLOBAL BLUE 200",
-     "registro": "498018242"
+     "plano": "EXTREMAMEDIC ODONTO EMPRESARIAL",
+     "registro": "491469224"
     },
     {
      "contrato": "1510",
-     "plano": "EXTREMAMEDIC ODONTO EMPRESARIAL",
-     "registro": "491469224"
+     "plano": "EMED GLOBAL BLUE 200",
+     "registro": "498018242"
     },
     {
      "contrato": "1520",
@@ -4833,13 +4808,9 @@
      "contrato": "9750",
      "plano": "PLANO COL EMP AMB COM COPARTIC",
      "registro": "470013139"
-    },
-    {
-     "contrato": "9752",
-     "plano": "PLANO COL EMP AMB COM COPARTIC",
-     "registro": "470013139"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2018,
@@ -4849,6 +4820,7 @@
    "fim": "30/04/2019",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2018",
+   "codigo": 6,
    "contratos": [
     {
      "contrato": "16",
@@ -5240,7 +5212,8 @@
      "plano": "PLANO COL EMP AMB COM COPARTIC",
      "registro": "470013139"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2017,
@@ -5250,6 +5223,7 @@
    "fim": "30/04/2018",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2017",
+   "codigo": 5,
    "contratos": [
     {
      "contrato": "16",
@@ -5646,7 +5620,8 @@
      "plano": "PLANO COL EMP AMB COM COPARTIC",
      "registro": "470013139"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2016,
@@ -5656,6 +5631,7 @@
    "fim": "30/04/2017",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2016",
+   "codigo": 4,
    "contratos": [
     {
      "contrato": "16",
@@ -6022,7 +5998,8 @@
      "plano": "PLANO COL EMP AMB SEM COPARTIC",
      "registro": "470014137"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2015,
@@ -6032,6 +6009,7 @@
    "fim": "30/04/2016",
    "botaoOriginal": "Ver Agrupamento",
    "linkOriginal": "agrupamento_detalhe.php?ano=2015",
+   "codigo": 3,
    "contratos": [
     {
      "contrato": "16",
@@ -6383,7 +6361,8 @@
      "plano": "PLANO COL EMP AMB SEM COPARTIC",
      "registro": "470014137"
     }
-   ]
+   ],
+   "contratosEm": "2026-12-11T18:15:41Z"
   },
   {
    "ano": 2014,

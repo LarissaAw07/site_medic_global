@@ -522,7 +522,46 @@ const DOCS = ['rn565' => ['file' => 'rn565.json', 'list' => 'anos'], 'idss' => [
 const RE_DATE = '/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/(20\d\d)$/';
 const RE_SCORE = '/^[01],\d{4}$/';
 const RICH_MAX = 200000;
-function docs_data($content, $type) { return $content[$type] ?? json_decode(file_get_contents(MG_ROOT . '/src/data/' . DOCS[$type]['file']), true); }
+function docs_data($content, $type) {
+  $d = $content[$type] ?? json_decode(file_get_contents(MG_ROOT . '/src/data/' . DOCS[$type]['file']), true);
+  return $type === 'rn565' ? rn_migrate($d) : $d;
+}
+
+/* ---------- RN 565: relação de contratos vinda do sistema da operadora pelo código do agrupamento ---------- */
+const RN565_API = 'https://app.medicglobal.com.br/api/rn565.php';
+// códigos dos anos cadastrados antes do campo existir (2013 e 2014 continuam em PDF)
+const RN565_CODIGOS = [2026 => 15, 2025 => 14, 2024 => 13, 2023 => 12, 2022 => 11, 2021 => 10, 2020 => 9, 2019 => 8, 2018 => 6, 2017 => 5, 2016 => 4, 2015 => 3];
+function rn_migrate($d) {
+  foreach ($d['anos'] as &$a) if (!isset($a['codigo']) && empty($a['pdf']) && empty($a['pdfFile']) && isset(RN565_CODIGOS[$a['ano'] ?? 0])) $a['codigo'] = RN565_CODIGOS[$a['ano']];
+  unset($a);
+  return $d;
+}
+function rn_api($query) {
+  $ch = mg_curl(curl_init(RN565_API . '?' . http_build_query($query)));
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 25, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_HTTPHEADER => ['Accept: application/json', 'User-Agent: MedicGLOBAL-CMS']]);
+  $res = curl_exec($ch);
+  if ($res === false) { $e = curl_error($ch); curl_close($ch); throw new RuntimeException('Não foi possível consultar o sistema da operadora (' . (str_contains($e, 'timed out') ? 'tempo esgotado' : $e) . '). Tente de novo em instantes.'); }
+  $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE); curl_close($ch);
+  $j = json_decode($res, true);
+  if (!is_array($j)) throw new RuntimeException("O sistema da operadora respondeu de forma inesperada (HTTP $code).");
+  if ($code >= 400 || isset($j['erro'])) throw new RuntimeException(clean_s($j['erro'] ?? "O sistema da operadora respondeu HTTP $code.", 300));
+  return $j;
+}
+function rn_txt($v, $max) { return clean_s(preg_replace('/[<>{}]/', '', $v === null ? '' : js_str($v)), $max); }
+// contratos de um agrupamento, no formato das páginas (contrato, plano, registro)
+function rn_contratos($codigo) {
+  $j = rn_api(['codigo' => (int)$codigo]);
+  $rows = array_values(array_filter(array_map(fn($c) => ['contrato' => rn_txt($c['contrato'] ?? null, 20), 'plano' => rn_txt($c['plano'] ?? null, 120), 'registro' => rn_txt($c['registro_ans'] ?? null, 20)],
+    is_array($j['contratos'] ?? null) ? $j['contratos'] : []), fn($c) => $c['contrato'] !== ''));
+  if (!$rows) throw new RuntimeException("O agrupamento $codigo não tem contratos no sistema da operadora.");
+  if (count($rows) > 5000) throw new RuntimeException("O agrupamento $codigo tem mais de 5000 contratos.");
+  return ['codigo' => (int)$codigo, 'mes_ano' => rn_txt($j['mes_ano'] ?? null, 7), 'total' => count($rows), 'contratos' => $rows];
+}
+function rn_agrupamentos() {
+  $j = rn_api(['acao' => 'agrupamentos']);
+  return array_values(array_map(fn($x) => ['codigo' => (int)($x['codigo'] ?? 0), 'mes_ano' => rn_txt($x['mes_ano'] ?? null, 7), 'data' => rn_txt($x['data_insercao'] ?? null, 10), 'contratos' => (int)($x['contratos_aditados'] ?? 0)],
+    array_filter(is_array($j['agrupamentos'] ?? null) ? $j['agrupamentos'] : [], fn($x) => (int)($x['codigo'] ?? 0) > 0)));
+}
 function clean_s($v, $max) { return mb_substr(trim(preg_replace('/\s+/u', ' ', $v === null ? '' : js_str($v))), 0, $max); }
 function is_doc_file($p) { return preg_match('/^assets\/img\/idss\/[\w.-]+$/', $p) ? file_exists(MG_ROOT . '/' . $p) : (preg_match('/^assets\/uploads\/[\w.-]+$/', $p) && upload_exists(substr($p, 15))); }
 function rich_img_ok($s) { return (preg_match('/^assets\/uploads\/[\w.-]+$/', $s) && upload_exists(substr($s, 15))) || (preg_match('/^assets\/img\/[\w\/.-]+$/', $s) && !str_contains($s, '..') && file_exists(MG_ROOT . '/' . $s)); }
@@ -576,15 +615,22 @@ function rn_year($b, $prev, &$errors) {
   if (!preg_match(RE_DATE, $a['inicio'])) $errors['inicio'] = 'Data no formato DD/MM/AAAA.';
   if (!preg_match(RE_DATE, $a['fim'])) $errors['fim'] = 'Data no formato DD/MM/AAAA.';
   $a['descricao'] = "Percentual de reajuste a ser aplicado ao agrupamento de contratos com até 30 vidas, no período de {$a['inicio']} a {$a['fim']}" . ($a['percentual'] ? ": {$a['percentual']}" : '');
-  $rows = is_array($b['contratos'] ?? null) ? $b['contratos'] : [];
-  if (count($rows) > 5000) $errors['contratos'] = 'No máximo 5000 contratos.';
-  $a['contratos'] = array_values(array_filter(array_map(fn($c) => ['contrato' => clean_s($c['contrato'] ?? null, 20), 'plano' => clean_s($c['plano'] ?? null, 120), 'registro' => clean_s($c['registro'] ?? null, 20)], $rows), fn($c) => $c['contrato'] !== '' || $c['plano'] !== ''));
-  foreach ($a['contratos'] as $c) if ($c['contrato'] === '' || $c['plano'] === '' || preg_match('/[<>{}]/', $c['contrato'] . $c['plano'] . $c['registro'])) { $errors['contratos'] = 'Cada linha precisa de contrato e plano (sem < > { }).'; break; }
-  if (array_key_exists('pdfFile', $b)) { if ($b['pdfFile']) $a['pdfFile'] = $b['pdfFile']; else unset($a['pdfFile']); }
-  if (!empty($a['pdfFile']) && !(preg_match('/^assets\/uploads\/[\w-]+\.pdf$/', $a['pdfFile']) && upload_exists(substr($a['pdfFile'], 15)))) $errors['pdfFile'] = 'Envie o PDF pelo botão deste campo.';
-  if (!$a['contratos']) unset($a['contratos']);
-  if (empty($a['contratos']) && empty($a['pdfFile']) && empty($a['pdf'])) $errors['contratos'] = 'Informe a relação de contratos ou envie o PDF do agrupamento.';
-  set_rich($a, $b, $prev, $errors);
+  unset($a['conteudo'], $a['conteudoEn']); // a página do ano é montada só com os dados do reajuste e a relação de contratos
+  if (($b['tipo'] ?? '') === 'pdf') {
+    // anos antigos (2013 e 2014): a relação existe só em PDF
+    unset($a['codigo'], $a['contratos'], $a['contratosEm']);
+    if (array_key_exists('pdfFile', $b)) { if ($b['pdfFile']) $a['pdfFile'] = js_str($b['pdfFile']); else unset($a['pdfFile']); }
+    if (!empty($a['pdfFile']) && !(preg_match('/^assets\/uploads\/[\w-]+\.pdf$/', $a['pdfFile']) && upload_exists(substr($a['pdfFile'], 15)))) $errors['pdfFile'] = 'Envie o PDF pelo botão deste campo.';
+    if (empty($a['pdfFile']) && empty($a['pdf'])) $errors['pdfFile'] = 'Envie o PDF do agrupamento.';
+    return $a;
+  }
+  unset($a['pdf'], $a['pdfFile']);
+  $cod = js_str($b['codigo'] ?? '');
+  if (!preg_match('/^\d{1,5}$/', $cod) || (int)$cod < 1) { $errors['codigo'] = 'Informe o código do agrupamento (somente números).'; return $a; }
+  $a['codigo'] = (int)$cod;
+  // a relação sempre vem do sistema da operadora no momento de salvar; se a consulta falhar, o ano não é salvo
+  try { $a['contratos'] = rn_contratos($a['codigo'])['contratos']; $a['contratosEm'] = gmdate('Y-m-d\TH:i:s\Z'); }
+  catch (Throwable $e) { $errors['codigo'] = $e->getMessage(); }
   return $a;
 }
 // IDSS: um ano = nota geral, notas por dimensão e as imagens do resultado divulgado pela ANS
@@ -607,7 +653,8 @@ function idss_year($b, $prev, $latest, &$errors) {
   return $r;
 }
 function doc_summary($type, $x) {
-  if ($type === 'rn565') return ['ano' => $x['ano'], 'percentual' => $x['percentual'] ?? null, 'inicio' => $x['inicio'] ?? null, 'fim' => $x['fim'] ?? null, 'contratos' => $x['contratos'] ?? [], 'pdfFile' => $x['pdfFile'] ?? '', 'pdf' => $x['pdf'] ?? '', 'conteudo' => rich_out($x['conteudo'] ?? null)];
+  if ($type === 'rn565') return ['ano' => $x['ano'], 'percentual' => $x['percentual'] ?? null, 'inicio' => $x['inicio'] ?? null, 'fim' => $x['fim'] ?? null,
+    'tipo' => empty($x['pdf']) && empty($x['pdfFile']) ? 'codigo' : 'pdf', 'codigo' => $x['codigo'] ?? null, 'contratos' => $x['contratos'] ?? [], 'contratosEm' => $x['contratosEm'] ?? null, 'pdfFile' => $x['pdfFile'] ?? '', 'pdf' => $x['pdf'] ?? ''];
   $imgs = array_values(array_map(fn($b) => $b['img'], array_filter($x['blocos'], fn($b) => !empty($b['img']))));
   return ['ano' => $x['ano'], 'anoBase' => $x['anoBase'] ?? null, 'resultado' => $x['resultado'] ?? null, 'imagens' => $imgs,
     'preview' => array_map(fn($i) => MG_API . '/' . (str_starts_with($i, 'assets/uploads/') ? 'media/' . substr($i, 15) : 'site-assets/' . substr($i, 7)), $imgs), 'conteudo' => rich_out($x['conteudo'] ?? null)];

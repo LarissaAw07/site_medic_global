@@ -1,6 +1,6 @@
 /* Gera a página da RN 565 (rn565.html) e uma página interna por agrupamento (rn565-agrupamento-AAAA.html)
    a partir de src/data/rn565.json (executado por build.js), em português e em inglês.
-   Os dados foram transcritos do site antigo (extremamedic.com/agrupamento.php e agrupamento_detalhe.php?ano=AAAA):
+   Os dados foram transcritos do site antigo (app.medicglobal.com.br/agrupamento.php e agrupamento_detalhe.php?ano=AAAA):
    descrição, percentual, período e a relação de contratos (contrato, plano, registro ANS) de cada ano.
    Anos sem relação de contratos no site antigo (2013 e 2014) têm só o PDF (site.json → docs.rn309_AAAA);
    anos cadastrados no painel podem trazer o PDF enviado (pdfFile: assets/uploads/…) no lugar da relação. */

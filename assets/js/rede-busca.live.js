@@ -1,5 +1,5 @@
 /* Busca da rede credenciada — CONSULTA AO VIVO (igual ao sistema oficial de prod).
-   Em vez do retrato estático (rede.json), cada busca consulta os endpoints de extremamedic.com
+   Em vez do retrato estático (rede.json), cada busca consulta os endpoints de app.medicglobal.com.br
    através do proxy /rede-api/ (serve.js local; nginx em produção, pois o sistema antigo não libera CORS).
    Endpoint universal de resultados: ajax_combinada_resultado.php (plano, estado, cidade[id], bairro[id],
    especialidade[nome], estabelecimento[tipo id], nome[texto], modo). Qualificação e urgência têm endpoints próprios.
@@ -14,7 +14,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || app).querySelectorAll(s)); };
   var norm = function (s) { return (s || "").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); };
   var PAGE = 20;
-  var API = "/rede-api/"; // proxy same-origin para extremamedic.com/ajax/
+  var API = "/rede-api/"; // proxy same-origin para app.medicglobal.com.br/ajax/
 
   /* ---------- Texto: o sistema antigo grava tudo em maiúsculas e sem acento ---------- */
   var ACC = {

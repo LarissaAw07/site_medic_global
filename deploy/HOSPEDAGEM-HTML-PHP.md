@@ -1,7 +1,7 @@
 # Publicar em hospedagem HTML + PHP (IIS / Windows — web.config)
 
 O site é estático; só a **busca da rede** e o **guia médico** precisam de PHP
-(proxies para `extremamedic.com`, que não libera CORS).
+(proxies para `app.medicglobal.com.br`, que não libera CORS).
 
 > **Painel de edição nesta hospedagem:** há uma versão do `/admin` em **PHP + MySQL** que roda
 > aqui mesmo, editando o conteúdo das páginas `.html` já publicadas. Veja `deploy/PAINEL-ADMIN-PHP.md`.
@@ -30,7 +30,7 @@ Não precisa subir: `src/`, `cms/` (exceto admin estático), `deploy/`, `build.j
 ## 3. Requisitos na hospedagem
 - **PHP habilitado (FastCGI) com extensão `cURL`** e conexões HTTPS de saída liberadas
 - **NÃO precisa de URL Rewrite**: `rede-api/` e `guia-api/` são pastas reais com um
-  `.php` por endpoint, que reencaminham para `extremamedic.com` via `_proxy.php`.
+  `.php` por endpoint, que reencaminham para `app.medicglobal.com.br` via `_proxy.php`.
 - O `web.config` é opcional — se a hospedagem reclamar, pode removê-lo que o site funciona
   (só perde a página 404 personalizada e os MIME de fontes WOFF2).
 

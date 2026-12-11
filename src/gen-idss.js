@@ -1,6 +1,6 @@
 /* Gera a página do IDSS (idss.html) e uma página interna por ano (idss-AAAA.html) a partir de src/data/idss.json
    (executado por build.js), em português e em inglês, no mesmo modelo da RN 565 (componentes rj-*, rn-*, agr-*).
-   Conteúdo transcrito do site antigo (extremamedic.com/idss_historico.php e idss_detalhe.php?id=N): título, descrição,
+   Conteúdo transcrito do site antigo (app.medicglobal.com.br/idss_historico.php e idss_detalhe.php?id=N): título, descrição,
    textos e imagens de cada registro. As imagens estão em assets/img/idss/. As notas por dimensão ("resultado") foram
    transcritas das imagens do painel da ANS publicadas em cada registro.
    Imagens que o site antigo publicou com endereço temporário (blob:) não podem ser recuperadas: aparecem sinalizadas. */

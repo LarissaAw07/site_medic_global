@@ -2,13 +2,13 @@
 const http = require("http"), https = require("https"), fs = require("fs"), path = require("path");
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".xml": "application/xml", ".txt": "text/plain", ".woff2": "font/woff2" };
 const port = process.env.PORT || 8080;
-/* Proxies para o sistema oficial (extremamedic.com), que não libera CORS: a busca ao vivo e o guia médico
+/* Proxies para o sistema oficial (app.medicglobal.com.br), que não libera CORS: a busca ao vivo e o guia médico
    passam por caminhos same-origin (os mesmos existem em produção, via nginx — ver deploy/nginx-medicglobal-*.conf).
-     /rede-api/<x>  → https://extremamedic.com/ajax/<x>     (rede credenciada)
-     /guia-api/<x>  → https://extremamedic.com/manual/<x>   (guia médico; manual.php é embutido em <iframe>) */
+     /rede-api/<x>  → https://app.medicglobal.com.br/ajax/<x>     (rede credenciada)
+     /guia-api/<x>  → https://app.medicglobal.com.br/manual/<x>   (guia médico; manual.php é embutido em <iframe>) */
 const PROXIES = [
-  { prefix: "/rede-api/", base: "https://extremamedic.com/ajax/" },
-  { prefix: "/guia-api/", base: "https://extremamedic.com/manual/", frame: true }
+  { prefix: "/rede-api/", base: "https://app.medicglobal.com.br/ajax/" },
+  { prefix: "/guia-api/", base: "https://app.medicglobal.com.br/manual/", frame: true }
 ];
 function proxy(req, res, pfx) {
   const target = new URL(pfx.base + req.url.slice(pfx.prefix.length));

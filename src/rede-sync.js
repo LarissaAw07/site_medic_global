@@ -1,10 +1,10 @@
-/* Sincroniza a rede credenciada a partir do sistema oficial (extremamedic.com) e grava assets/data/rede.json.
+/* Sincroniza a rede credenciada a partir do sistema oficial (app.medicglobal.com.br) e grava assets/data/rede.json.
    O sistema antigo não libera CORS, então a busca do site novo usa este retrato gerado no deploy.
    Uso: node src/rede-sync.js   (se o sistema estiver fora do ar, o rede.json anterior é mantido) */
 const fs = require("fs");
 const path = require("path");
 
-const BASE = "https://extremamedic.com/ajax/";
+const BASE = "https://app.medicglobal.com.br/ajax/";
 const OUT = path.join(__dirname, "..", "assets", "data", "rede.json");
 const MODOS = { medico: "profissional", servico: "prestador" };
 
@@ -111,7 +111,7 @@ async function main() {
   if (itens.length < 50) throw new Error(`apenas ${itens.length} registros: resposta suspeita, rede.json mantido`);
   const data = {
     atualizado: new Date().toISOString().slice(0, 10),
-    fonte: "https://extremamedic.com/rede_credenciada.php",
+    fonte: "https://app.medicglobal.com.br/rede_credenciada.php",
     planos: planos.map((p) => ({ id: p.v, nome: p.t })),
     tipos: tipos.map((t) => t.t),
     qualificacoes: quals,

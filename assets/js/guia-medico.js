@@ -1,4 +1,4 @@
-/* Guia médico (igual a extremamedic.com/manual): Tipo de guia → Estado → Cidade → "Visualizar manual".
+/* Guia médico (igual a app.medicglobal.com.br/manual): Tipo de guia → Estado → Cidade → "Visualizar manual".
    Cidades carregadas AO VIVO (manual/buscacidade.php) e o manual gerado AO VIVO (manual.php), tudo via
    proxy same-origin /guia-api/ (serve.js local; nginx em produção) — o sistema antigo não libera CORS.
 

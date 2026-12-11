@@ -139,7 +139,7 @@ select.input option, .field select option { background: var(--field); color: var
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 .dot--warn { background: var(--warn); }
 .menu-btn { display: none; }
-.content { padding: 30px 32px 40px; max-width: 1240px; width: 100%; }
+.content { padding: 30px 32px 40px; width: 100%; }
 .page-head { display: flex; gap: 16px; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; flex-wrap: wrap; }
 .page-head p { margin: 6px 0 0; color: var(--ink-3); font-size: .92rem; max-width: 720px; }
 .content > .page-head h1 { color: var(--ink); }

@@ -36,7 +36,13 @@ function mail_send($cfg, $msg) {
     $ehlo = $cmd("EHLO $host", [250]);
     if (!$implicit && preg_match('/STARTTLS/i', $ehlo)) {
       $cmd('STARTTLS', [220]);
-      if (!stream_socket_enable_crypto($sock, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) throw new RuntimeException('Falha ao iniciar TLS no SMTP');
+      error_clear_last();
+      if (!@stream_socket_enable_crypto($sock, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) {
+        $why = error_get_last()['message'] ?? '';
+        if (preg_match('/did not match|peer certificate CN/i', $why)) throw new RuntimeException("O certificado do servidor SMTP não corresponde a \"{$cfg['host']}\". Use a porta 465 ou o nome de servidor indicado pelo provedor de e-mail.");
+        if (preg_match('/certificate verify failed/i', $why)) throw new RuntimeException('Certificado do servidor SMTP não confiável. Use a porta 465 ou o nome de servidor indicado pelo provedor de e-mail.');
+        throw new RuntimeException('Falha ao iniciar TLS no SMTP' . ($why ? ': ' . preg_replace('/^stream_socket_enable_crypto\(\):\s*/', '', $why) : ''));
+      }
       $ehlo = $cmd("EHLO $host", [250]);
     } elseif (!$implicit && !empty($cfg['user']) && ($cfg['allowInsecure'] ?? null) !== true) {
       throw new RuntimeException('O servidor SMTP não oferece STARTTLS; a senha não será enviada sem criptografia.');
